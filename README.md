@@ -243,3 +243,27 @@ cargo mutants -p gorilla-tsc   # mutation testing; equivalent mutants are exclud
 `crates/gorilla-tsc-py/tests/python.rs` builds the extension and runs pytest
 against it, so `cargo mutants -p gorilla-tsc-py` measures the Python suite
 against mutations of the bindings.
+
+### Run and develop with Nix
+
+With [Nix](https://nixos.org/download/) on x86_64 Linux, `flake.nix` supplies Rust, Python 3.13, uv, `cargo-deny` and `cargo-mutants`. Enable the `nix-command` and `flakes` features first.
+
+Run:
+
+```bash
+nix develop -c uv sync --frozen
+nix develop -c uv run --no-sync python demo.py
+```
+
+Develop:
+
+```bash
+nix develop
+uv sync --frozen
+cargo test --workspace
+uv run --no-sync pytest
+```
+
+The shell does not include nightly Rust, so run `cargo fuzz` outside it.
+
+Run `exit` to leave the shell. `flake.lock` pins the tool versions.
